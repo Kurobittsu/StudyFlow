@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="StudyFlow: aplicación académica para organizar tareas, pruebas y sesiones de estudio.">
+    <title>StudyFlow | Gestor académico</title>
+
+    <!-- Bootstrap 5 conserva la tecnología incluida en la estructura base. -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+        crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <a class="skip-link" href="#contenidoPrincipal">Saltar al contenido principal</a>
+
+    <div class="app-shell">
+        <header class="hero">
+            <div class="container py-4 py-lg-5">
+                <nav class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"
+                    aria-label="Navegación principal">
+                    <a class="brand" href="#" aria-label="Ir al inicio de StudyFlow">
+                        <span class="brand__icon" aria-hidden="true">SF</span>
+                        <span>StudyFlow</span>
+                    </a>
+
+                    <span id="estadoApi" class="status-chip status-chip--neutral" aria-live="polite">
+                        <span class="status-chip__dot" aria-hidden="true"></span>
+                        <span id="textoEstadoApi">API lista para probar</span>
+                    </span>
+                </nav>
+
+                <div class="row align-items-end gy-4">
+                    <div class="col-lg-8">
+                        <p class="eyebrow mb-2">Tu semestre, bajo control</p>
+                        <h1 class="display-5 fw-bold mb-3">Organiza lo importante.<br>
+                            <span>Avanza con claridad.</span>
+                        </h1>
+                        <p class="hero__lead mb-0">
+                            Gestiona trabajos, pruebas y sesiones de estudio con prioridades,
+                            fechas límite y seguimiento en tiempo real.
+                        </p>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="hero__note">
+                            <span aria-hidden="true">💡</span>
+                            <p class="mb-0">Tus tareas se guardan automáticamente en este navegador.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="contenidoPrincipal" class="container py-4 py-lg-5">
+            <section aria-labelledby="tituloResumen" class="mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                    <div>
+                        <p class="section-kicker mb-1">Vista general</p>
+                        <h2 id="tituloResumen" class="section-title mb-0">Resumen del semestre</h2>
+                    </div>
+                    <p id="textoProgreso" class="progress-copy mb-0">Aún no hay tareas registradas.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card stat-card--total">
+                        <span class="stat-card__icon" aria-hidden="true">▦</span>
+                        <div>
+                            <span id="totalTareas" class="stat-card__number">0</span>
+                            <span class="stat-card__label">Total</span>
+                        </div>
+                    </article>
+                    <article class="stat-card stat-card--pending">
+                        <span class="stat-card__icon" aria-hidden="true">◷</span>
+                        <div>
+                            <span id="tareasPendientes" class="stat-card__number">0</span>
+                            <span class="stat-card__label">Pendientes</span>
+                        </div>
+                    </article>
+                    <article class="stat-card stat-card--completed">
+                        <span class="stat-card__icon" aria-hidden="true">✓</span>
+                        <div>
+                            <span id="tareasCompletadas" class="stat-card__number">0</span>
+                            <span class="stat-card__label">Completadas</span>
+                        </div>
+                    </article>
+                    <article class="stat-card stat-card--overdue">
+                        <span class="stat-card__icon" aria-hidden="true">!</span>
+                        <div>
+                            <span id="tareasVencidas" class="stat-card__number">0</span>
+                            <span class="stat-card__label">Vencidas</span>
+                        </div>
+                    </article>
+                </div>
+
+                <div id="progresoSemestre" class="semester-progress mt-3" role="progressbar"
+                    aria-label="Progreso de tareas completadas" aria-valuemin="0" aria-valuemax="100"
+                    aria-valuenow="0">
+                    <div id="barraProgreso" class="semester-progress__bar" style="width: 0%"></div>
+                </div>
+            </section>
+
+            <div class="row g-4 align-items-start">
+                <section class="col-lg-4" aria-labelledby="tituloFormulario">
+                    <div class="panel form-panel">
+                        <div class="panel__heading">
+                            <span class="panel__number" aria-hidden="true">01</span>
+                            <div>
+                                <p class="section-kicker mb-1">Planificación</p>
+                                <h2 id="tituloFormulario" class="panel__title mb-0">Nueva tarea</h2>
+                            </div>
+                        </div>
+
+                        <form id="formTarea" novalidate>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between gap-3">
+                                    <label for="descripcion" class="form-label">Descripción</label>
+                                    <small id="contadorCaracteres" class="character-counter">0/100</small>
+                                </div>
+                                <input type="text" id="descripcion" name="descripcion" class="form-control"
+                                    minlength="3" maxlength="100" placeholder="Ej.: Preparar presentación final" required
+                                    autocomplete="off" aria-describedby="contadorCaracteres errorDescripcion">
+                                <div id="errorDescripcion" class="invalid-feedback">
+                                    Escribe una descripción de al menos 3 caracteres.
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6 col-lg-12 col-xl-6">
+                                    <label for="categoria" class="form-label">Categoría</label>
+                                    <select id="categoria" name="categoria" class="form-select">
+                                        <option value="Trabajo">Trabajo</option>
+                                        <option value="Prueba">Prueba</option>
+                                        <option value="Estudio" selected>Estudio</option>
+                                        <option value="Proyecto">Proyecto</option>
+                                        <option value="Personal">Personal</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-6 col-lg-12 col-xl-6">
+                                    <label for="prioridad" class="form-label">Prioridad</label>
+                                    <select id="prioridad" name="prioridad" class="form-select">
+                                        <option value="baja">Baja</option>
+                                        <option value="media" selected>Media</option>
+                                        <option value="alta">Alta</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="fechaLimite" class="form-label">Fecha límite <span
+                                        class="optional">(opcional)</span></label>
+                                <input type="datetime-local" id="fechaLimite" name="fechaLimite"
+                                    class="form-control">
+                                <div class="form-text">La cuenta regresiva se actualizará automáticamente.</div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button id="btnGuardar" type="submit" class="btn btn-primary btn-studyflow">
+                                    <span id="iconoGuardar" aria-hidden="true">＋</span>
+                                    <span id="textoBtnGuardar">Agregar tarea</span>
+                                    <span id="spinnerGuardar" class="spinner-border spinner-border-sm d-none"
+                                        aria-hidden="true"></span>
+                                </button>
+                                <button id="btnCancelarEdicion" type="button" class="btn btn-light d-none">
+                                    Cancelar edición
+                                </button>
+                            </div>
+
+                            <p id="estadoFormulario" class="form-status mb-0 mt-3" aria-live="polite">
+                                Completa los datos para comenzar.
+                            </p>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="col-lg-8" aria-labelledby="tituloTareas">
+                    <div class="panel tasks-panel">
+                        <div class="panel__heading panel__heading--tasks">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="panel__number" aria-hidden="true">02</span>
+                                <div>
+                                    <p class="section-kicker mb-1">Agenda</p>
+                                    <h2 id="tituloTareas" class="panel__title mb-0">Mis tareas</h2>
+                                </div>
+                            </div>
+                            <span id="conteoResultados" class="results-count" aria-live="polite">0 tareas</span>
+                        </div>
+
+                        <div class="toolbar" aria-label="Filtros de tareas">
+                            <div class="search-field">
+                                <span aria-hidden="true">⌕</span>
+                                <label class="visually-hidden" for="buscador">Buscar tareas</label>
+                                <input type="search" id="buscador" class="form-control"
+                                    placeholder="Buscar por nombre o categoría..." autocomplete="off">
+                            </div>
+
+                            <div class="row g-2 mt-1">
+                                <div class="col-sm-4">
+                                    <label class="visually-hidden" for="filtroEstado">Filtrar por estado</label>
+                                    <select id="filtroEstado" class="form-select form-select-sm">
+                                        <option value="todas">Todos los estados</option>
+                                        <option value="pendiente">Pendientes</option>
+                                        <option value="completada">Completadas</option>
+                                        <option value="vencida">Vencidas</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="visually-hidden" for="filtroCategoria">Filtrar por categoría</label>
+                                    <select id="filtroCategoria" class="form-select form-select-sm">
+                                        <option value="todas">Todas las categorías</option>
+                                        <option value="Trabajo">Trabajo</option>
+                                        <option value="Prueba">Prueba</option>
+                                        <option value="Estudio">Estudio</option>
+                                        <option value="Proyecto">Proyecto</option>
+                                        <option value="Personal">Personal</option>
+                                        <option value="Importada">Importadas</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="visually-hidden" for="ordenTareas">Ordenar tareas</label>
+                                    <select id="ordenTareas" class="form-select form-select-sm">
+                                        <option value="fechaLimite">Próximas primero</option>
+                                        <option value="recientes">Más recientes</option>
+                                        <option value="prioridad">Mayor prioridad</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="api-actions">
+                            <button id="btnImportarApi" type="button" class="btn btn-outline-primary btn-sm">
+                                <span aria-hidden="true">⇩</span>
+                                <span id="textoImportarApi">Importar 5 tareas desde API</span>
+                                <span id="spinnerApi" class="spinner-border spinner-border-sm d-none"
+                                    aria-hidden="true"></span>
+                            </button>
+                            <button id="btnEliminarCompletadas" type="button" class="btn btn-link btn-sm text-secondary">
+                                Eliminar completadas
+                            </button>
+                        </div>
+
+                        <div id="listaTareas" class="task-list" aria-live="polite"></div>
+
+                        <div id="estadoVacio" class="empty-state">
+                            <div class="empty-state__icon" aria-hidden="true">✓</div>
+                            <h3 id="tituloEstadoVacio">Tu agenda está despejada</h3>
+                            <p id="textoEstadoVacio">Agrega tu primera tarea o importa ejemplos desde la API.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <div class="container d-flex flex-wrap justify-content-between gap-2">
+                <span>StudyFlow · Proyecto de Programación Avanzada en JavaScript</span>
+                <span>POO · ES6+ · DOM · Asincronía · API</span>
+            </div>
+        </footer>
+    </div>
+
+    <div id="notificaciones" class="notifications" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
